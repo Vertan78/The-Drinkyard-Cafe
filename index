@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>The Drink Yard Cafe — Kalyan West</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500&family=Bebas+Neue&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --yellow: #F5C518;
+      --yellow-deep: #D4A017;
+      --yellow-pale: #FFF8DC;
+      --black: #0D0D0D;
+      --black-soft: #1A1A1A;
+      --white: #FAFAF7;
+      --gray: #888;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom Cursor */
+    .cursor {
+      width: 14px; height: 14px;
+      background: var(--yellow);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s ease, width 0.2s, height 0.2s, background 0.2s;
+      mix-blend-mode: difference;
+    }
+    .cursor.hover { width: 40px; height: 40px; }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 22px 60px;
+      background: rgba(13,13,13,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(245,197,24,0.15);
+    }
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.7rem;
+      letter-spacing: 3px;
+      color: var(--yellow);
+    }
+    .nav-logo span { color: var(--white); }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a {
+      color: var(--white);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      opacity: 0.7;
+      transition: opacity 0.2s, color 0.2s;
+    }
+    .nav-links a:hover { opacity: 1; color: var(--yellow); }
+    .nav-cta {
+      background: var(--yellow);
+      color: var(--black);
+      font-weight: 600;
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 10px 24px;
+      border-radius: 2px;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .nav-cta:hover { background: var(--yellow-deep); }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 140px 60px 80px;
+      position: relative;
+      z-index: 2;
+    }
+    .hero-tag {
+      display: inline-block;
+      background: var(--yellow);
+      color: var(--black);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      margin-bottom: 28px;
+      width: fit-content;
+    }
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3.5rem, 6vw, 6rem);
+      line-height: 1.0;
+      font-weight: 900;
+      color: var(--white);
+      margin-bottom: 24px;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--yellow);
+    }
+    .hero-sub {
+      font-size: 1rem;
+      line-height: 1.7;
+      opacity: 0.6;
+      max-width: 380px;
+      margin-bottom: 40px;
+    }
+    .hero-actions { display: flex; gap: 16px; align-items: center; }
+    .btn-primary {
+      background: var(--yellow);
+      color: var(--black);
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 14px 32px;
+      border-radius: 2px;
+      text-decoration: none;
+      transition: transform 0.15s, background 0.2s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); background: var(--yellow-deep); }
+    .btn-ghost {
+      color: var(--white);
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+      text-decoration: none;
+      opacity: 0.6;
+      display: flex; align-items: center; gap: 8px;
+      transition: opacity 0.2s;
+    }
+    .btn-ghost:hover { opacity: 1; }
+    .btn-ghost svg { width: 18px; }
+
+    .hero-right {
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-right::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(to right, var(--black) 0%, transparent 40%);
+      z-index: 1;
+    }
+    .hero-bg-pattern {
+      position: absolute; inset: 0;
+      background:
+        repeating-linear-gradient(
+          45deg,
+          rgba(245,197,24,0.04) 0,
+          rgba(245,197,24,0.04) 1px,
+          transparent 0,
+          transparent 50%
+        );
+      background-size: 24px 24px;
+    }
+    .hero-image-stack {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .cafe-visual {
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, #1a1a00 0%, #2d2600 40%, #1a1500 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 0;
+    }
+    .big-cup {
+      font-size: 9rem;
+      filter: drop-shadow(0 0 40px rgba(245,197,24,0.4));
+      animation: floatCup 3s ease-in-out infinite;
+    }
+    @keyframes floatCup {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-14px); }
+    }
+    .hero-rating {
+      position: absolute;
+      bottom: 60px; right: 60px;
+      z-index: 3;
+      background: rgba(245,197,24,0.12);
+      border: 1px solid rgba(245,197,24,0.3);
+      backdrop-filter: blur(10px);
+      padding: 20px 28px;
+      text-align: center;
+      border-radius: 4px;
+    }
+    .rating-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3.5rem;
+      color: var(--yellow);
+      line-height: 1;
+    }
+    .rating-stars { color: var(--yellow); font-size: 1rem; margin: 4px 0; }
+    .rating-count { font-size: 0.7rem; opacity: 0.5; letter-spacing: 1px; }
+
+    .hero-scroll-hint {
+      position: absolute;
+      bottom: 40px; left: 60px;
+      z-index: 3;
+      display: flex; align-items: center; gap: 10px;
+      opacity: 0.4;
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .scroll-line {
+      width: 40px; height: 1px;
+      background: var(--white);
+      animation: scrollLine 2s ease-in-out infinite;
+    }
+    @keyframes scrollLine {
+      0%,100% { transform: scaleX(1); }
+      50% { transform: scaleX(0.5); }
+    }
+
+    /* MARQUEE */
+    .marquee-strip {
+      background: var(--yellow);
+      padding: 14px 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .marquee-inner {
+      display: inline-block;
+      animation: marquee 18s linear infinite;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.1rem;
+      letter-spacing: 4px;
+      color: var(--black);
+    }
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-dot { margin: 0 24px; opacity: 0.4; }
+
+    /* SECTION SHARED */
+    section { padding: 100px 60px; }
+    .section-label {
+      font-size: 0.65rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--yellow);
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 20px;
+    }
+    .section-title em { font-style: italic; color: var(--yellow); }
+
+    /* ABOUT */
+    #about {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    .about-visual {
+      position: relative;
+    }
+    .about-card {
+      background: var(--black-soft);
+      border: 1px solid rgba(245,197,24,0.15);
+      padding: 50px 40px;
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+    }
+    .about-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0;
+      width: 4px; height: 100%;
+      background: var(--yellow);
+    }
+    .about-card-icon { font-size: 3rem; margin-bottom: 20px; }
+    .about-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      margin-bottom: 12px;
+    }
+    .about-card p { opacity: 0.6; line-height: 1.7; font-size: 0.9rem; }
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+    .stat-box {
+      background: rgba(245,197,24,0.07);
+      border: 1px solid rgba(245,197,24,0.15);
+      padding: 24px;
+      text-align: center;
+      border-radius: 2px;
+    }
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.4rem;
+      color: var(--yellow);
+      display: block;
+    }
+    .stat-label { font-size: 0.7rem; letter-spacing: 1px; opacity: 0.5; text-transform: uppercase; }
+
+    /* MENU */
+    #menu { background: var(--black-soft); }
+    .menu-header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: 50px;
+    }
+    .menu-tabs {
+      display: flex; gap: 8px;
+    }
+    .tab-btn {
+      background: none;
+      border: 1px solid rgba(255,255,255,0.15);
+      color: rgba(255,255,255,0.5);
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 8px 18px;
+      border-radius: 2px;
+      cursor: none;
+      transition: all 0.2s;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--yellow);
+      color: var(--black);
+      border-color: var(--yellow);
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 24px;
+    }
+    .menu-item {
+      background: var(--black);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 4px;
+      overflow: hidden;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .menu-item:hover {
+      transform: translateY(-4px);
+      border-color: rgba(245,197,24,0.4);
+    }
+    .menu-item-img {
+      height: 160px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 4rem;
+      background: linear-gradient(135deg, #1c1c00, #2a2200);
+    }
+    .menu-item-body { padding: 20px; }
+    .menu-item-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .menu-item-desc { font-size: 0.8rem; opacity: 0.5; line-height: 1.5; margin-bottom: 14px; }
+    .menu-item-footer {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .menu-price {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      color: var(--yellow);
+      letter-spacing: 1px;
+    }
+    .menu-badge {
+      font-size: 0.65rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      background: rgba(245,197,24,0.15);
+      color: var(--yellow);
+      padding: 4px 10px;
+      border-radius: 2px;
+    }
+
+    /* AMBIENCE */
+    #ambience {
+      text-align: center;
+      background: var(--black);
+      position: relative;
+      overflow: hidden;
+    }
+    #ambience::before {
+      content: '';
+      position: absolute; top: -200px; left: 50%; transform: translateX(-50%);
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(245,197,24,0.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .ambience-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      margin-top: 60px;
+    }
+    .amb-card {
+      background: var(--black-soft);
+      padding: 50px 30px;
+      text-align: center;
+      transition: background 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .amb-card:hover { background: rgba(245,197,24,0.08); }
+    .amb-card::after {
+      content: '';
+      position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 0; height: 2px;
+      background: var(--yellow);
+      transition: width 0.3s;
+    }
+    .amb-card:hover::after { width: 60px; }
+    .amb-icon { font-size: 2.5rem; margin-bottom: 20px; }
+    .amb-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+    }
+    .amb-card p { opacity: 0.5; font-size: 0.85rem; line-height: 1.6; }
+
+    /* REVIEWS */
+    #reviews { background: var(--black-soft); }
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 50px;
+    }
+    .review-card {
+      background: var(--black);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 4px;
+      padding: 30px;
+      position: relative;
+    }
+    .review-quote {
+      position: absolute; top: 20px; right: 24px;
+      font-family: 'Playfair Display', serif;
+      font-size: 5rem;
+      color: rgba(245,197,24,0.08);
+      line-height: 1;
+    }
+    .review-stars { color: var(--yellow); font-size: 0.85rem; margin-bottom: 16px; }
+    .review-text {
+      font-size: 0.88rem;
+      line-height: 1.75;
+      opacity: 0.75;
+      font-style: italic;
+      margin-bottom: 24px;
+    }
+    .reviewer {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .reviewer-avatar {
+      width: 36px; height: 36px;
+      background: var(--yellow);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--black);
+    }
+    .reviewer-name { font-size: 0.85rem; font-weight: 600; }
+    .reviewer-meta { font-size: 0.7rem; opacity: 0.4; }
+
+    /* INFO */
+    #info {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+      background: var(--black);
+    }
+    .info-list { list-style: none; margin-top: 36px; }
+    .info-list li {
+      display: flex; align-items: flex-start; gap: 16px;
+      padding: 18px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .info-icon {
+      color: var(--yellow);
+      font-size: 1.2rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .info-detail strong { display: block; font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; opacity: 0.4; margin-bottom: 4px; }
+    .info-detail span { font-size: 0.95rem; }
+    .map-placeholder {
+      background: var(--black-soft);
+      border: 1px solid rgba(245,197,24,0.15);
+      border-radius: 4px;
+      height: 400px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .map-placeholder::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        repeating-linear-gradient(0deg, rgba(245,197,24,0.03) 0, rgba(245,197,24,0.03) 1px, transparent 0, transparent 40px),
+        repeating-linear-gradient(90deg, rgba(245,197,24,0.03) 0, rgba(245,197,24,0.03) 1px, transparent 0, transparent 40px);
+    }
+    .map-pin { font-size: 3rem; animation: bounce 1.5s ease-in-out infinite; }
+    @keyframes bounce {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    .map-address { font-size: 0.8rem; opacity: 0.5; text-align: center; max-width: 280px; line-height: 1.6; }
+    .map-btn {
+      background: var(--yellow);
+      color: var(--black);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 12px 28px;
+      border-radius: 2px;
+      transition: background 0.2s;
+    }
+    .map-btn:hover { background: var(--yellow-deep); }
+
+    /* FOOTER */
+    footer {
+      background: var(--black-soft);
+      border-top: 1px solid rgba(245,197,24,0.15);
+      padding: 50px 60px 30px;
+    }
+    .footer-top {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      margin-bottom: 40px;
+    }
+    .footer-brand {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.5rem;
+      letter-spacing: 4px;
+      color: var(--yellow);
+      line-height: 1;
+    }
+    .footer-brand span { color: var(--white); }
+    .footer-tagline { font-size: 0.8rem; opacity: 0.4; margin-top: 8px; }
+    .footer-links { display: flex; flex-direction: column; gap: 10px; }
+    .footer-links a {
+      color: var(--white);
+      text-decoration: none;
+      font-size: 0.85rem;
+      opacity: 0.5;
+      transition: opacity 0.2s, color 0.2s;
+    }
+    .footer-links a:hover { opacity: 1; color: var(--yellow); }
+    .footer-contact { font-size: 0.85rem; opacity: 0.5; line-height: 2; }
+    .footer-contact strong { color: var(--yellow); opacity: 1; }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.07);
+      padding-top: 24px;
+      display: flex; justify-content: space-between;
+      font-size: 0.7rem;
+      opacity: 0.3;
+    }
+
+    /* ANIMATIONS */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* MOBILE */
+    @media (max-width: 768px) {
+      nav { padding: 18px 24px; }
+      .nav-links { display: none; }
+      section { padding: 70px 24px; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-left { padding: 120px 24px 60px; }
+      .hero-right { display: none; }
+      #about, #info { grid-template-columns: 1fr; gap: 40px; }
+      .reviews-grid, .ambience-grid { grid-template-columns: 1fr; }
+      .menu-header { flex-direction: column; gap: 20px; align-items: flex-start; }
+      footer { padding: 40px 24px 24px; }
+      .footer-top { flex-direction: column; gap: 30px; }
+      .hero-title { font-size: 3rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">The Drink<span>Yard</span></div>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#ambience">Ambience</a></li>
+      <li><a href="#reviews">Reviews</a></li>
+      <li><a href="#info">Find Us</a></li>
+    </ul>
+    <a href="tel:09823770644" class="nav-cta">Reserve Now</a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="hero-left">
+      <span class="hero-tag">✦ Kalyan West, Maharashtra</span>
+      <h1 class="hero-title">Your Cozy<br><em>Corner</em><br>Awaits</h1>
+      <p class="hero-sub">A warm, artsy café in the heart of Kalyan West — where every sip feels like coming home. Food, drinks & vibes worth staying for.</p>
+      <div class="hero-actions">
+        <a href="#menu" class="btn-primary">Explore Menu</a>
+        <a href="tel:09823770644" class="btn-ghost">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13 19.79 19.79 0 0 1 1.61 4.4a2 2 0 0 1 1.99-2.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.16 6.16l.91-.88a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+          </svg>
+          Call Us
+        </a>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-bg-pattern"></div>
+      <div class="cafe-visual">
+        <div class="big-cup">☕</div>
+      </div>
+      <div class="hero-rating">
+        <div class="rating-num">4.9</div>
+        <div class="rating-stars">★★★★★</div>
+        <div class="rating-count">54 Google Reviews</div>
+      </div>
+    </div>
+    <div class="hero-scroll-hint">
+      <div class="scroll-line"></div>
+      Scroll to explore
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-strip">
+    <div class="marquee-inner">
+      WAFFLES <span class="marquee-dot">◆</span> MOJITOS <span class="marquee-dot">◆</span> PANCAKES <span class="marquee-dot">◆</span> PIZZA BURGER <span class="marquee-dot">◆</span> WHITE SAUCE PASTA <span class="marquee-dot">◆</span> COLD BREWS <span class="marquee-dot">◆</span> SANDWICHES <span class="marquee-dot">◆</span> MILKSHAKES <span class="marquee-dot">◆</span> WAFFLES <span class="marquee-dot">◆</span> MOJITOS <span class="marquee-dot">◆</span> PANCAKES <span class="marquee-dot">◆</span> PIZZA BURGER <span class="marquee-dot">◆</span> WHITE SAUCE PASTA <span class="marquee-dot">◆</span> COLD BREWS <span class="marquee-dot">◆</span> SANDWICHES <span class="marquee-dot">◆</span> MILKSHAKES <span class="marquee-dot">◆</span>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="about-text fade-up">
+      <p class="section-label">✦ Who We Are</p>
+      <h2 class="section-title">A <em>Hidden Gem</em> in Kalyan West</h2>
+      <p style="opacity:0.6; line-height:1.8; font-size:0.95rem; max-width:480px; margin-bottom:36px;">
+        Tucked in Raunak City, The Drink Yard Cafe is where warm interiors, soothing music, and exceptional flavours come together. Whether you're here to work, unwind, or make memories with loved ones — this is your place.
+      </p>
+      <div class="about-grid">
+        <div class="stat-box"><span class="stat-num">4.9★</span><span class="stat-label">Google Rating</span></div>
+        <div class="stat-box"><span class="stat-num">54+</span><span class="stat-label">Happy Reviews</span></div>
+        <div class="stat-box"><span class="stat-num">₹1–200</span><span class="stat-label">Budget Friendly</span></div>
+        <div class="stat-box"><span class="stat-num">11PM</span><span class="stat-label">Closes Late</span></div>
+      </div>
+    </div>
+    <div class="about-visual fade-up">
+      <div class="about-card">
+        <div class="about-card-icon">🌟</div>
+        <h3>More Than Just Coffee</h3>
+        <p>From crispy waffles and fluffy pancakes to refreshing mojitos and comforting pasta — our menu is crafted to delight. Quick service, friendly staff, and a vibe you'll want to come back to.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MENU -->
+  <section id="menu">
+    <div class="menu-header">
+      <div>
+        <p class="section-label">✦ What We Serve</p>
+        <h2 class="section-title">Our <em>Menu</em></h2>
+      </div>
+      <div class="menu-tabs">
+        <button class="tab-btn active" onclick="filterMenu('all', this)">All</button>
+        <button class="tab-btn" onclick="filterMenu('drinks', this)">Drinks</button>
+        <button class="tab-btn" onclick="filterMenu('food', this)">Food</button>
+        <button class="tab-btn" onclick="filterMenu('dessert', this)">Desserts</button>
+      </div>
+    </div>
+    <div class="menu-grid" id="menuGrid">
+      <!-- DRINKS -->
+      <div class="menu-item fade-up" data-cat="drinks">
+        <div class="menu-item-img">🍵</div>
+        <div class="menu-item-body">
+          <div class="menu-item-name">Classic Café Latte</div>
+          <div class="menu-item-desc">Rich espresso with velvety steamed milk, served hot or iced</div>
+          <div class="menu-item-footer"><span class="menu-price">₹80</span><span class="menu-badge">Hot / Iced</span></div>
+        </div>
+      </div>
+      <div class="menu-item fade-up" data-cat="drinks">
+        <div class="menu-item-img">🍋</div>
+        <div class="menu-item-body">
+          <div class="menu-item-name">Virgin Mojito</div>
+          <div class="menu-item-desc">Mint, lime, soda — the perfect refresher for any time of day</div>
+          <div class="menu-item-footer"><span class="menu-price">₹100</span><span class="menu-badge">⭐ Bestseller</span></div>
+        </div>
+      </div>
+      <div class="menu-item fade-up" data-cat="drinks">
+        <div class="menu-item-img">🥤</div>
+        <div class="menu-item-body">
+          <div class="menu-item-name">Thick Milkshake</div>
+          <div class="menu-item-desc">Chocolate, vanilla, or strawberry — blended to creamy perfection</div>
+          <div class="menu-item-footer"><span class="menu-price">₹120</span><span class="menu-badge">3 Flavours</span></div>
+        </div>
+      </div>
+      <!-- FOOD -->
+      <div class="menu-item fade-up" data-cat="food">
+        <div class="menu-item-img">🍕</div>
+        <div class="menu-item-body">
+          <div class="menu-item-name">Pizza Burger</div>
+          <div class="menu-item-desc">A bold mashup — pizza-spiced patty in a soft brioche bun, fully loaded</div>
+          <div class="menu-item-footer"><span class="menu-price">₹149</span><span class="menu-badge">⭐ Bestseller</span></div>
+        </div>
+      </div>
+      <div class="menu-item fade-up" data-cat="food">
+        <div class="menu-item-img">🍝</div>
+        <div class="menu-item-body">
+          <div class="menu-item-name">White Sauce Pasta</div>
+          <div class="menu-item-desc">Creamy béchamel, al dente penne, topped with herbs and cheese</div>
+          <div class="menu-item-footer"><span class="menu-price">₹130</span><span class="menu-badge">Crowd Fav</span></div>
+        </div>
+      </div>
+      <div class="menu-item fade-up" data-cat="food">
+        <div class="menu-item-img">🥪</div>
+        <div class="menu-item-body">
+          <div class="menu-item-name">Grilled Sandwich</div>
+          <div class="menu-item-desc">Toasted to golden crunch with seasonal veggies and melted cheese</div>
+          <div class="menu-item-footer"><span class="menu-price">₹80</span><span class="menu-badge">Budget Pick</span></div>
+        </div>
+      </div>
+      <!-- DESSERT -->
+      <div class="menu-item fade-up" data-cat="dessert">
+        <div class="menu-item-img">🧇</div>
+        <div class="menu-item-body">
+          <div class="menu-item-name">Belgian Waffles</div>
+          <div class="menu-item-desc">Crispy outside, fluffy inside — with chocolate drizzle & fresh cream</div>
+          <div class="menu-item-footer"><span class="menu-price">₹140</span><span class="menu-badge">⭐ Must Try</span></div>
+        </div>
+      </div>
+      <div class="menu-item fade-up" data-cat="dessert">
+        <div class="menu-item-img">🥞</div>
+        <div class="menu-item-body">
+          <div class="menu-item-name">Fluffy Pancakes</div>
+          <div class="menu-item-desc">Soft, golden stacks served with maple syrup and a dusting of sugar</div>
+          <div class="menu-item-footer"><span class="menu-price">₹130</span><span class="menu-badge">⭐ Bestseller</span></div>
+        </div>
+      </div>
+      <div class="menu-item fade-up" data-cat="dessert">
+        <div class="menu-item-img">🍨</div>
+        <div class="menu-item-body">
+          <div class="menu-item-name">Ice Cream Sundae</div>
+          <div class="menu-item-desc">Two scoops of premium ice cream, hot fudge, nuts & a cherry on top</div>
+          <div class="menu-item-footer"><span class="menu-price">₹100</span><span class="menu-badge">Sweet Ending</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AMBIENCE -->
+  <section id="ambience">
+    <p class="section-label">✦ The Experience</p>
+    <h2 class="section-title">More Than a <em>Café</em></h2>
+    <p style="opacity:0.5; font-size:0.95rem; max-width:500px; margin:0 auto;">Every corner of The Drink Yard is designed to make you feel at home — and want to stay a little longer.</p>
+    <div class="ambience-grid">
+      <div class="amb-card fade-up">
+        <div class="amb-icon">🎵</div>
+        <h3>Soothing Music</h3>
+        <p>Curated playlists that set the perfect mood — whether you're catching up with friends or working solo.</p>
+      </div>
+      <div class="amb-card fade-up">
+        <div class="amb-icon">🛋️</div>
+        <h3>Warm Interiors</h3>
+        <p>Cozy seating, warm lighting, and thoughtful decor that creates a space you'll want to linger in.</p>
+      </div>
+      <div class="amb-card fade-up">
+        <div class="amb-icon">💻</div>
+        <h3>Work-Friendly</h3>
+        <p>A great spot to focus, create, and get things done — with good Wi-Fi and even better coffee.</p>
+      </div>
+      <div class="amb-card fade-up">
+        <div class="amb-icon">👨‍👩‍👧</div>
+        <h3>Family Welcome</h3>
+        <p>A safe, comfortable space for families, couples, and groups of friends to make memories together.</p>
+      </div>
+      <div class="amb-card fade-up">
+        <div class="amb-icon">🌿</div>
+        <h3>Outside Area</h3>
+        <p>Enjoy fresh air with an outdoor seating section — perfect for evenings and breezy Kalyan weather.</p>
+      </div>
+      <div class="amb-card fade-up">
+        <div class="amb-icon">⚡</div>
+        <h3>Quick Service</h3>
+        <p>Friendly staff who are attentive and fast — because your time is as valuable as your experience.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section id="reviews">
+    <p class="section-label">✦ What People Say</p>
+    <h2 class="section-title">Real <em>Words</em>, Real People</h2>
+    <div class="reviews-grid">
+      <div class="review-card fade-up">
+        <div class="review-quote">"</div>
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">This cafe is a hidden gem. The warm interiors and soothing music create a very comfortable environment. Their food is excellent, and the menu has a good variety. Service was quick and courteous. A great place to unwind.</p>
+        <div class="reviewer">
+          <div class="reviewer-avatar">PT</div>
+          <div>
+            <div class="reviewer-name">Pranjit Thakur</div>
+            <div class="reviewer-meta">6 Reviews · 3 months ago</div>
+          </div>
+        </div>
+      </div>
+      <div class="review-card fade-up">
+        <div class="review-quote">"</div>
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">Lovely time! The ambiance is cozy and the staff were friendly. Pizza burger and mojito were so good. The waffles and pancakes were so delicious. A great spot to chill with friends or work. Will definitely be back!</p>
+        <div class="reviewer">
+          <div class="reviewer-avatar">SS</div>
+          <div>
+            <div class="reviewer-name">Surabhi Singh</div>
+            <div class="reviewer-meta">4 Reviews · 3 months ago</div>
+          </div>
+        </div>
+      </div>
+      <div class="review-card fade-up">
+        <div class="review-quote">"</div>
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">Very good hospitality, ambience is great, and budget friendly options. Nice location. Good for family and friends. Truly one of the best cafes in Kalyan — will return with more people!</p>
+        <div class="reviewer">
+          <div class="reviewer-avatar">AJ</div>
+          <div>
+            <div class="reviewer-name">Aniruddha Jadhav</div>
+            <div class="reviewer-meta">Local Guide · 354 Reviews · 2 months ago</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INFO / FIND US -->
+  <section id="info">
+    <div class="fade-up">
+      <p class="section-label">✦ Find Us</p>
+      <h2 class="section-title">Come <em>Visit</em> Us</h2>
+      <ul class="info-list">
+        <li>
+          <span class="info-icon">📍</span>
+          <div class="info-detail">
+            <strong>Address</strong>
+            <span>Shop No 21, Wadeghar Road Adharwadi, D7, Sector 4, Raunak City, Kalyan West, Maharashtra 421301</span>
+          </div>
+        </li>
+        <li>
+          <span class="info-icon">🕐</span>
+          <div class="info-detail">
+            <strong>Hours</strong>
+            <span>Open Daily · Closes at 11:00 PM</span>
+          </div>
+        </li>
+        <li>
+          <span class="info-icon">📞</span>
+          <div class="info-detail">
+            <strong>Phone</strong>
+            <span>098237 70644</span>
+          </div>
+        </li>
+        <li>
+          <span class="info-icon">💰</span>
+          <div class="info-detail">
+            <strong>Price Range</strong>
+            <span>₹1 – ₹200 per person</span>
+          </div>
+        </li>
+        <li>
+          <span class="info-icon">🚗</span>
+          <div class="info-detail">
+            <strong>Options</strong>
+            <span>Dine-in · Drive-through · No-contact Delivery</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div class="fade-up">
+      <div class="map-placeholder">
+        <div class="map-pin">📍</div>
+        <p class="map-address">Shop No 21, Wadeghar Road, Sector 4, Raunak City, Kalyan West</p>
+        <a href="https://maps.google.com/?q=The+Drink+Yard+Cafe+Kalyan" target="_blank" class="map-btn">Open in Google Maps</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-top">
+      <div>
+        <div class="footer-brand">The Drink<span>Yard</span></div>
+        <div class="footer-tagline">Your cozy corner in Kalyan West ✦</div>
+      </div>
+      <div class="footer-links">
+        <a href="#about">About Us</a>
+        <a href="#menu">Menu</a>
+        <a href="#ambience">Experience</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#info">Find Us</a>
+      </div>
+      <div class="footer-contact">
+        <strong>📍 Kalyan West, MH</strong><br>
+        Raunak City, Sector 4<br>
+        <strong>📞 098237 70644</strong><br>
+        Open till 11 PM daily
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 The Drink Yard Cafe · Kalyan West</span>
+      <span>Rated 4.9 ★ on Google</span>
+    </div>
+  </footer>
+
+  <script>
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top = e.clientY + 'px';
+    });
+    document.querySelectorAll('a, button, .menu-item, .amb-card, .review-card').forEach(el => {
+      el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+      el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+    });
+
+    // Scroll animations
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+    // Menu filter
+    function filterMenu(cat, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.menu-item').forEach(item => {
+        if (cat === 'all' || item.dataset.cat === cat) {
+          item.style.display = '';
+        } else {
+          item.style.display = 'none';
+        }
+      });
+    }
+  </script>
+</body>
+</html>
